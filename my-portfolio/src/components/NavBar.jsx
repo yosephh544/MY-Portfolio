@@ -1,16 +1,17 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ArrowUpRight, Terminal, FileText } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Menu, X, FileText, ArrowUpRight } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { personalInfo } from '../data/portfolioData';
 
 const NAV_LINKS = [
+  { label: 'Work', href: '#work' },
   { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
+  { label: 'Stack', href: '#skills' },
   { label: 'Experience', href: '#experience' },
   { label: 'Contact', href: '#contact' },
 ];
+
+const SECTION_IDS = ['home', 'work', 'about', 'skills', 'experience', 'contact'];
 
 export function Navbar({ onOpenCv }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,183 +19,170 @@ export function Navbar({ onOpenCv }) {
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-      const sections = ['home', 'about', 'skills', 'projects', 'experience', 'contact'];
-      const scrollPos = window.scrollY + 200;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
 
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleNavClick = (e, href) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  const handleNavClick = (event, href) => {
+    event.preventDefault();
     const id = href.replace('#', '');
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    } else if (href === '#home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
     setIsOpen(false);
   };
 
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'py-3 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs'
-          : 'py-5 bg-transparent'
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        scrolled || isOpen
+          ? 'border-b border-line bg-paper/85 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo / Monogram */}
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, '#home')}
-            className="flex items-center gap-2.5 group focus:outline-none"
-          >
-            <div className="w-9 h-9 rounded-xl bg-linear-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center font-mono font-bold text-sm shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <Terminal className="w-4 h-4" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                {personalInfo.name}
-              </span>
-              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-none">
-                Full-Stack & Lead Engineer
-              </span>
-            </div>
-          </a>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 md:h-20 lg:px-8">
+        <a
+          href="#home"
+          onClick={(event) => handleNavClick(event, '#home')}
+          className="group flex items-center gap-3"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink font-display text-lg leading-none text-paper">
+            YH
+            <span className="ml-0.5 h-1 w-1 self-start rounded-full bg-accent" />
+          </span>
+          <span className="flex flex-col">
+            <span className="text-sm font-semibold tracking-tight text-ink">{personalInfo.name}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              Full-stack engineer
+            </span>
+          </span>
+        </a>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-md">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.href.replace('#', '');
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all relative ${
-                    isActive
-                      ? 'text-indigo-600 dark:text-indigo-400'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.href.replace('#', '');
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(event) => handleNavClick(event, link.href)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`relative py-2 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                  isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-300 ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activePill"
-                      className="absolute inset-0 bg-white dark:bg-slate-800 rounded-full shadow-xs -z-10"
-                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  {link.label}
-                </a>
-              );
-            })}
-          </nav>
+                />
+              </a>
+            );
+          })}
+        </nav>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden sm:flex items-center gap-3">
-            <button
-              onClick={onOpenCv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 transition-all hover:scale-102 active:scale-98"
-            >
-              <FileText className="w-3.5 h-3.5 text-indigo-500" />
-              <span>View CV</span>
-            </button>
+        <div className="hidden items-center gap-2 sm:flex">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={onOpenCv}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-xs font-medium text-ink transition-colors hover:border-accent/60 hover:text-accent-text"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            CV
+          </button>
+          <a
+            href="#contact"
+            onClick={(event) => handleNavClick(event, '#contact')}
+            className="hidden h-11 items-center gap-2 rounded-full bg-accent px-4 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90 md:inline-flex"
+          >
+            Contact
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
 
-            <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, '#contact')}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs shadow-indigo-600/20 transition-all hover:scale-102 active:scale-98"
-            >
-              <span>Connect</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-
-            <ThemeToggle />
-          </div>
-
-          {/* Mobile Right Bar */}
-          <div className="flex sm:hidden items-center gap-2">
-            <ThemeToggle />
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors"
-              aria-label="Toggle navigation menu"
-            >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+        <div className="flex items-center gap-2 sm:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink"
+            aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="lg:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3"
-          >
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
+      {isOpen && (
+        <div id="mobile-navigation" className="border-t border-line bg-paper lg:hidden">
+          <nav aria-label="Mobile" className="mx-auto flex max-w-6xl flex-col px-5 py-4 sm:px-6">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(event) => handleNavClick(event, link.href)}
+                className="flex items-center justify-between border-b border-line/70 py-3 font-display text-2xl text-ink last:border-0"
+              >
+                {link.label}
+                <ArrowUpRight className="h-4 w-4 text-muted" />
+              </a>
+            ))}
+            <div className="mt-4 flex gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setIsOpen(false);
                   onOpenCv();
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-surface text-xs font-medium text-ink"
               >
-                <FileText className="w-4 h-4 text-indigo-500" />
-                View CV / Resume
+                <FileText className="h-3.5 w-3.5" />
+                CV
               </button>
               <a
                 href="#contact"
-                onClick={(e) => handleNavClick(e, '#contact')}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-xs"
+                onClick={(event) => handleNavClick(event, '#contact')}
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent text-xs font-semibold text-accent-ink"
               >
-                Get In Touch
-                <ArrowUpRight className="w-4 h-4" />
+                Contact
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+          </nav>
+        </div>
+      )}
+    </header>
   );
 }

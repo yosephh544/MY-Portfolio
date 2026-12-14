@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/NavBar';
 import { Hero } from './components/Hero';
+import { Projects } from './components/Projects';
 import { About } from './components/About';
 import { Skills } from './components/Skills';
-import { Projects } from './components/Projects';
 import { Experience } from './components/Experience';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -16,31 +17,31 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-indigo-300 font-sans transition-colors duration-200">
-        <Navbar onOpenCv={() => setIsCvOpen(true)} />
-        <main>
-          {/* 1. Hero: Who I am and what I build */}
-          <Hero onOpenCv={() => setIsCvOpen(true)} />
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-paper text-ink">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >
+            Skip to content
+          </a>
 
-          {/* 2. About Me: Short professional introduction */}
-          <About />
+          <Navbar onOpenCv={() => setIsCvOpen(true)} />
 
-          {/* 3. Skills: Core technologies grouped by category */}
-          <Skills />
+          <main id="main">
+            <Hero onOpenCv={() => setIsCvOpen(true)} />
+            <Projects />
+            <About />
+            <Skills />
+            <Experience />
+            <Contact onOpenCv={() => setIsCvOpen(true)} />
+          </main>
 
-          {/* 4. Featured Projects: The main focus of the portfolio */}
-          <Projects />
-
-          {/* 5. Experience: Concise summary of roles and contributions */}
-          <Experience />
-
-          {/* 6. Contact: Simple, accessible contact and social links */}
-          <Contact onOpenCv={() => setIsCvOpen(true)} />
-        </main>
-        <Footer />
-        <BackToTop />
-        <CvModal isOpen={isCvOpen} onClose={() => setIsCvOpen(false)} />
-      </div>
+          <Footer />
+          <BackToTop />
+          <CvModal isOpen={isCvOpen} onClose={() => setIsCvOpen(false)} />
+        </div>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

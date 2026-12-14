@@ -1,171 +1,121 @@
-import { motion } from 'motion/react';
-import { 
-  ArrowRight, 
-  Terminal, 
-  Github, 
-  Linkedin, 
-  Mail, 
-  FileText
-} from 'lucide-react';
+import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
 import { personalInfo, techBadges } from '../data/portfolioData';
-import { SystemVisualizer } from './SystemVisualizer';
 
 export function Hero({ onOpenCv }) {
-  const scrollTo = (id) => {
-    const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToWork = () => {
+    document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section 
-      id="home" 
-      className="relative min-h-[90vh] pt-28 pb-16 lg:pt-36 lg:pb-20 overflow-hidden flex flex-col justify-center bg-slate-950 text-white"
-    >
-      {/* Background Ambience: Subtle engineering grid and radial glows */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
-      <div className="absolute top-1/4 -left-40 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 -right-40 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
+    <section id="home" className="relative overflow-hidden pt-28 sm:pt-32 md:pt-40">
+      <div className="pointer-events-none absolute inset-0 paper-texture opacity-[0.55]" />
+      <div className="pointer-events-none absolute -right-32 top-24 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Column: Short & Impactful Headline, Concise Bio & CTAs */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Status Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs text-slate-300 font-mono shadow-inner"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span>Full-Stack Developer & Team Leader</span>
-            </motion.div>
-
-            {/* Main Headline */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="space-y-2"
-            >
-              <h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.1]">
-                Hi, I'm <span className="text-white">{personalInfo.name}</span>
-              </h1>
-              <p className="text-xl sm:text-2xl font-semibold text-transparent bg-clip-text bg-linear-to-r from-indigo-400 via-violet-300 to-cyan-400">
-                {personalInfo.role}
-              </p>
-            </motion.div>
-
-            {/* One Concise Introduction */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed"
-            >
-              {personalInfo.shortBio}
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-wrap items-center gap-3 pt-2"
-            >
-              <button
-                onClick={() => scrollTo('projects')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
-              >
-                <span>Explore Projects</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                onClick={onOpenCv}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 font-medium text-sm transition-all hover:scale-102 active:scale-98 cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-indigo-400" />
-                <span>View CV / Resume</span>
-              </button>
-
-              <button
-                onClick={() => scrollTo('contact')}
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800/80 font-medium text-sm transition-all cursor-pointer"
-              >
-                <Mail className="w-4 h-4" />
-                <span>Contact</span>
-              </button>
-            </motion.div>
-
-            {/* Quick Links */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="flex items-center gap-3 pt-2 text-xs text-slate-400"
-            >
-              <span className="font-mono text-slate-500">Profiles:</span>
-              <a
-                href={personalInfo.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href={personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <span className="font-mono text-slate-400 hidden sm:inline">
-                {personalInfo.email}
-              </span>
-            </motion.div>
-          </div>
-
-          {/* Right Column: Subtle Interactive Visual */}
-          <div className="lg:col-span-5 flex justify-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="w-full"
-            >
-              <SystemVisualizer />
-            </motion.div>
-          </div>
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-ok" />
+            </span>
+            {personalInfo.status}
+          </span>
+          <span>{personalInfo.location}</span>
         </div>
 
-        {/* Technology Strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-14 pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-2"
-        >
-          <span className="text-xs font-mono uppercase text-slate-500 mr-2 flex items-center gap-1.5">
-            <Terminal className="w-3.5 h-3.5 text-indigo-400" />
-            Core Technologies:
-          </span>
-          {techBadges.map((badge) => (
-            <span
-              key={badge}
-              className="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800 text-xs font-mono text-slate-300"
-            >
-              {badge}
-            </span>
+        <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-8">
+            <h1 className="font-display text-[clamp(3.4rem,10vw,8rem)] leading-[0.88] tracking-[-0.02em] text-ink">
+              Yoseph
+              <br />
+              <span className="italic text-accent">Hailemariam</span>
+            </h1>
+
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              Full-stack engineer and team lead. I build enterprise systems — payments, public
+              infrastructure, and operations software — from schema to production.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={scrollToWork}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+              >
+                Selected work
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenCv}
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:border-accent/60 hover:text-accent-text"
+              >
+                <FileText className="h-4 w-4" />
+                CV / Résumé
+              </button>
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink"
+              >
+                {personalInfo.email}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <aside className="self-start rounded-2xl border border-line bg-surface p-6 lg:col-span-4">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+              <span>Now building</span>
+              <span className="inline-flex items-center gap-1.5 text-ok">
+                <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+                Active
+              </span>
+            </div>
+            <h2 className="mt-4 font-display text-3xl leading-none text-ink">SkyPay</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              A multi-provider payment platform for Ethiopian merchants.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {['.NET 9', 'Angular 20', 'PostgreSQL'].map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-full border border-line px-2.5 py-1 font-mono text-[10px] text-muted"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Also shipping</p>
+              <ul className="mt-2 space-y-1.5 text-sm text-ink">
+                {['DAF Support', 'PME Suite', 'Restaurant OS'].map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <span className="h-1 w-1 rounded-full bg-accent" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div className="relative mt-14 border-y border-line py-3 sm:mt-20" aria-hidden="true">
+        <div className="flex w-max animate-marquee">
+          {[0, 1].map((group) => (
+            <div key={group} className="flex gap-10 pr-10">
+              {techBadges.map((tech) => (
+                <span
+                  key={`${group}-${tech}`}
+                  className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.2em] text-muted"
+                >
+                  {tech}
+                  <span className="ml-10 text-accent">/</span>
+                </span>
+              ))}
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
